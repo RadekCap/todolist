@@ -39,6 +39,7 @@ function createSupabaseMock() {
         update: vi.fn(() => chain),
         upsert: vi.fn(() => chain),
         eq: vi.fn(() => chain),
+        is: vi.fn(() => chain),
         single: vi.fn(() => chain),
         then: vi.fn((resolve) => {
             const result = results[callIndex] || { data: null, error: null }
@@ -100,21 +101,48 @@ describe('auth', () => {
 
         it('generates new salt when no existing salt', async () => {
             mockChain._queueResult(null) // no settings
-            mockChain._queueResult(null) // upsert result
+            mockChain._queueResult([{ encryption_salt: 'base64-salt' }]) // inserted row
 
             await initializeEncryption(testUser, 'password123')
 
             expect(CryptoUtils.generateSalt).toHaveBeenCalled()
-            expect(mockChain.upsert).toHaveBeenCalled()
+            expect(mockChain.upsert).toHaveBeenCalledWith(
+                expect.objectContaining({ encryption_salt: 'base64-salt' }),
+                { onConflict: 'user_id', ignoreDuplicates: true }
+            )
         })
 
         it('generates new salt when encryption_salt is null', async () => {
             mockChain._queueResult({ encryption_salt: null })
-            mockChain._queueResult(null) // upsert result
+            mockChain._queueResult([{ encryption_salt: 'base64-salt' }]) // updated row
 
             await initializeEncryption(testUser, 'password123')
 
             expect(CryptoUtils.generateSalt).toHaveBeenCalled()
+            expect(mockChain.update).toHaveBeenCalledWith(expect.objectContaining({ encryption_salt: 'base64-salt' }))
+            expect(mockChain.is).toHaveBeenCalledWith('encryption_salt', null)
+        })
+
+        it('uses the salt saved by a concurrent login when the conditional update loses', async () => {
+            mockChain._queueResult({ encryption_salt: null })
+            mockChain._queueResult([]) // another login filled the salt first
+            mockChain._queueResult({ encryption_salt: 'winning-salt' })
+
+            await initializeEncryption(testUser, 'password123')
+
+            expect(CryptoUtils.base64ToArray).toHaveBeenCalledWith('winning-salt')
+            expect(mockChain.upsert).not.toHaveBeenCalled()
+        })
+
+        it('fills a saltless row created during a concurrent login', async () => {
+            mockChain._queueResult(null) // row did not exist when read
+            mockChain._queueResult([]) // another login inserted a row first
+            mockChain._queueResult([{ encryption_salt: 'base64-salt' }])
+
+            await initializeEncryption(testUser, 'password123')
+
+            expect(mockChain.upsert).toHaveBeenCalled()
+            expect(mockChain.update).toHaveBeenCalled()
         })
 
         it('calls deriveKey with password and salt', async () => {
