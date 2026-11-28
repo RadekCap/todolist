@@ -128,6 +128,7 @@ const DYNAMIC_ELEMENT_SELECTORS = [
     /\.drag-handle/,
     /\.recurring-icon/,
     /\.todo-meta/,
+    /\.todo-checklist/,
     // Category items (rendered by JavaScript)
     /\.category-item/,
     /\.category-name/,

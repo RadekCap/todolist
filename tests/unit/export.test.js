@@ -12,7 +12,8 @@ vi.mock('../../src/core/store.js', () => ({
             categories: [],
             contexts: [],
             priorities: [],
-            projects: []
+            projects: [],
+            checklistItems: []
         }
     }
 }))
@@ -47,6 +48,7 @@ function resetStoreState(overrides = {}) {
         contexts: [],
         priorities: [],
         projects: [],
+        checklistItems: [],
         ...overrides
     })
 }
@@ -570,7 +572,7 @@ describe('exportTodosAsCSV', () => {
             exportTodosAsCSV([makeTodo()])
         })
         const firstLine = blobContent.split('\n')[0]
-        expect(firstLine).toBe('ID,Text,Completed,GTD Status,Due Date,Category,Project,Context,Priority,Comment,Created At')
+        expect(firstLine).toBe('ID,Text,Completed,GTD Status,Due Date,Category,Project,Context,Priority,Comment,Checklist,Created At')
     })
 
     it('maps todo to correct CSV row', () => {
@@ -851,6 +853,47 @@ describe('exportTodos', () => {
             exportTodos([makeTodo()], 'yaml')
         })
         expect(blobContent).toContain('TodoList Export')
+    })
+})
+
+describe('checklist export', () => {
+    beforeEach(() => {
+        resetStoreState({ checklistItems: [
+            { id: 2, todo_id: 'todo-1', text: 'Second <item>', completed: true, sort_order: 1 },
+            { id: 1, todo_id: 'todo-1', text: 'First, item', completed: false, sort_order: 0 },
+            { id: 3, todo_id: 'other', text: 'Not exported', completed: false, sort_order: 0 }
+        ] })
+        vi.clearAllMocks()
+        vi.stubGlobal('URL', { createObjectURL: vi.fn(() => 'blob:mock'), revokeObjectURL: vi.fn() })
+        vi.spyOn(document.body, 'appendChild').mockImplementation(() => {})
+        vi.spyOn(document.body, 'removeChild').mockImplementation(() => {})
+        vi.spyOn(document, 'createElement').mockReturnValue({ href: '', download: '', click: vi.fn() })
+    })
+
+    it('keeps checklist order and completion in text and JSON', () => {
+        const plainText = captureBlob(() => exportTodosAsText([makeTodo()]))
+        expect(plainText.indexOf('First, item')).toBeLessThan(plainText.indexOf('Second <item>'))
+        expect(plainText).toContain('Checklist (1/2):')
+        expect(plainText).not.toContain('Not exported')
+
+        const json = JSON.parse(captureBlob(() => exportTodosAsJSON([makeTodo()])))
+        expect(json.todos[0].checklist).toEqual([
+            { text: 'First, item', completed: false },
+            { text: 'Second <item>', completed: true }
+        ])
+    })
+
+    it('includes checklist data in CSV and escapes XML text', () => {
+        const csv = captureBlob(() => exportTodosAsCSV([makeTodo()]))
+        expect(csv).toContain('Checklist')
+        expect(csv).toContain('First, item')
+        expect(csv).toContain('""completed"":true')
+        expect(csv).not.toContain('Not exported')
+
+        const xml = captureBlob(() => exportTodosAsXML([makeTodo()]))
+        expect(xml).toContain('<checklist>')
+        expect(xml).toContain('<text>Second &lt;item&gt;</text>')
+        expect(xml).toContain('<completed>true</completed>')
     })
 })
 

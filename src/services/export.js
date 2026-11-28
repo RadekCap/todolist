@@ -1,6 +1,12 @@
 import { store } from '../core/store.js'
 import { getProjectPath } from './projects.js'
 
+function getExportChecklistItems(todoId) {
+    return (store.state.checklistItems || [])
+        .filter(item => String(item.todo_id) === String(todoId))
+        .sort((a, b) => a.sort_order - b.sort_order || Number(a.id) - Number(b.id))
+}
+
 /**
  * Get the full hierarchy path name for a project (e.g., "Parent > Child > Grandchild")
  * @param {string} projectId - Project ID
@@ -154,6 +160,12 @@ export function exportTodosAsText(filteredTodos) {
             lines.push(`    Note: ${todo.comment}`)
         }
 
+        const checklist = getExportChecklistItems(todo.id)
+        if (checklist.length) {
+            lines.push(`    Checklist (${checklist.filter(item => item.completed).length}/${checklist.length}):`)
+            checklist.forEach(item => lines.push(`      [${item.completed ? 'x' : ' '}] ${item.text}`))
+        }
+
         lines.push('')
     })
 
@@ -204,6 +216,10 @@ export function exportTodosAsJSON(filteredTodos) {
                 context: context ? context.name : null,
                 priority: priority ? priority.name : null,
                 comment: todo.comment || null,
+                checklist: getExportChecklistItems(todo.id).map(item => ({
+                    text: item.text,
+                    completed: item.completed
+                })),
                 createdAt: todo.created_at
             }
         })
@@ -236,7 +252,7 @@ export function exportTodosAsCSV(filteredTodos) {
     }
 
     // CSV header
-    const headers = ['ID', 'Text', 'Completed', 'GTD Status', 'Due Date', 'Category', 'Project', 'Context', 'Priority', 'Comment', 'Created At']
+    const headers = ['ID', 'Text', 'Completed', 'GTD Status', 'Due Date', 'Category', 'Project', 'Context', 'Priority', 'Comment', 'Checklist', 'Created At']
     const csvLines = [headers.join(',')]
 
     // CSV rows
@@ -257,6 +273,7 @@ export function exportTodosAsCSV(filteredTodos) {
             escapeCSV(context ? context.name : ''),
             escapeCSV(priority ? priority.name : ''),
             escapeCSV(todo.comment),
+            escapeCSV(JSON.stringify(getExportChecklistItems(todo.id).map(item => ({ text: item.text, completed: item.completed })))),
             escapeCSV(todo.created_at)
         ]
         csvLines.push(row.join(','))
@@ -328,6 +345,14 @@ export function exportTodosAsXML(filteredTodos) {
         if (todo.comment) {
             xmlLines.push(`      <comment>${escapeXML(todo.comment)}</comment>`)
         }
+        xmlLines.push('      <checklist>')
+        getExportChecklistItems(todo.id).forEach(item => {
+            xmlLines.push('        <item>')
+            xmlLines.push(`          <text>${escapeXML(item.text)}</text>`)
+            xmlLines.push(`          <completed>${item.completed}</completed>`)
+            xmlLines.push('        </item>')
+        })
+        xmlLines.push('      </checklist>')
         xmlLines.push(`      <createdAt>${escapeXML(todo.created_at)}</createdAt>`)
         xmlLines.push('    </todo>')
     })

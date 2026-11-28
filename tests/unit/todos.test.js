@@ -623,6 +623,23 @@ describe('todos', () => {
             expect(todos.some(t => t.id === 'todo-1-restored')).toBe(true)
         })
 
+        it('undo restores checklist items under the new parent ID', async () => {
+            store.set('checklistItems', [{ id: 9, todo_id: 'todo-1', text: 'Step', completed: true, sort_order: 0 }])
+            mockSupabase._queueResult(null)
+            await deleteTodo('todo-1')
+            expect(store.get('checklistItems')).toEqual([])
+
+            const undoCallback = pushUndo.mock.calls[0][1]
+            mockSupabase._queueResult([{ id: 'restored-parent', user_id: 'user-1' }])
+            mockSupabase._queueResult([{ id: 10, todo_id: 'restored-parent', text: 'enc:Step', completed: true, sort_order: 0 }])
+            await undoCallback()
+
+            expect(mockSupabase.insert).toHaveBeenCalledWith([expect.objectContaining({
+                todo_id: 'restored-parent', text: 'enc:Step', completed: true
+            })])
+            expect(store.get('checklistItems')).toEqual([expect.objectContaining({ todo_id: 'restored-parent', text: 'Step' })])
+        })
+
         it('undo callback throws on Supabase error during restore', async () => {
             mockSupabase._queueResult(null) // delete
 

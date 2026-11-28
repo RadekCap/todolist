@@ -168,6 +168,21 @@ describe('todos-bulk', () => {
             expect(todos.some(t => t.id === 't1-new')).toBe(true)
         })
 
+        it('bulk delete and undo preserve checklist items', async () => {
+            store.set('currentUser', { id: 'user-1' })
+            store.set('checklistItems', [{ id: 4, todo_id: 't1', text: 'Step', completed: true, sort_order: 0 }])
+            await bulkDeleteTodos(['t1'])
+            expect(store.get('checklistItems')).toEqual([])
+
+            mockSupabase.then
+                .mockImplementationOnce(resolve => resolve({ data: [{ id: 't1-new', user_id: 'user-1' }], error: null }))
+                .mockImplementationOnce(resolve => resolve({ data: [{ id: 5, todo_id: 't1-new', text: 'Step', completed: true, sort_order: 0 }], error: null }))
+            await pushUndo.mock.calls[0][1]()
+
+            expect(mockSupabase.insert).toHaveBeenCalledWith([expect.objectContaining({ todo_id: 't1-new', completed: true })])
+            expect(store.get('checklistItems')).toEqual([expect.objectContaining({ todo_id: 't1-new', text: 'Step' })])
+        })
+
         it('undo callback throws on Supabase error during restore', async () => {
             await bulkDeleteTodos(['t1'])
 

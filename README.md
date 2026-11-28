@@ -15,6 +15,7 @@ A full-featured, single-page GTD (Getting Things Done) application with end-to-e
 - **Projects & Areas** — Organize tasks into projects, group projects into areas of responsibility
 - **Project Templates** — Save reusable project blueprints and create new projects from them in one click
 - **Recurring Tasks** — Daily, weekly, monthly, and custom recurrence rules
+- **Todo Checklists** — Encrypted, one-level checklist items on ordinary todos
 - **End-to-End Encryption** — AES-256-GCM encryption with PBKDF2 key derivation — your data is encrypted before it leaves the browser
 - **User Authentication** — Secure email/password auth via Supabase
 - **Cross-device Sync** — Real-time cloud sync across all your devices
@@ -41,9 +42,9 @@ This project maintains a comprehensive test suite spanning unit and end-to-end t
 
 | Layer | Tests | Files | Scope |
 |-------|-------|-------|----------|
-| **Unit** (Vitest) | 1,175 | 25 | Services, utilities, and core modules |
-| **E2E** (Playwright) | 418 | 65 | Auth, todos, projects, navigation, settings, recurrence, and more |
-| **Total** | **1,593** | **90** | |
+| **Unit** (Vitest) | 1,186 | 26 | Services, utilities, and core modules |
+| **E2E** (Playwright) | 421 | 66 | Auth, todos, projects, navigation, settings, recurrence, and more |
+| **Total** | **1,607** | **92** | |
 
 - Counts checked on 2026-11-28 with `npm run test:unit` and `npx playwright test --list`
 - Unit tests run with the **v8 coverage provider** and cover all services, utilities, and core modules
@@ -56,6 +57,8 @@ This project maintains a comprehensive test suite spanning unit and end-to-end t
 2. Run `npm install` (installs dev dependencies and pre-commit hook)
 3. Open `index.html` in a browser
 4. The app connects to Supabase cloud — no local database setup required
+
+The checklist feature requires `migrations/018_todo_checklist_items.sql` in the connected Supabase database. Until it is applied, the rest of the app remains available and checklist controls stay hidden.
 
 ## Architecture
 
