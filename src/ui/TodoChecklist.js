@@ -43,10 +43,17 @@ export function bindChecklistControls(todoElement, todo) {
     const root = todoElement.querySelector('.todo-checklist')
     if (!root) return
 
-    root.addEventListener('click', event => event.stopPropagation())
+    root.addEventListener('click', event => {
+        // The row uses modifier clicks for multi-selection. Let those clicks
+        // reach it when the checklist toggle occupies the row's click target.
+        if (event.target.closest('.todo-checklist-toggle') &&
+            (event.ctrlKey || event.metaKey || event.shiftKey)) return
+        event.stopPropagation()
+    })
     const toggle = root.querySelector('.todo-checklist-toggle')
     const panel = root.querySelector('.todo-checklist-panel')
-    toggle.addEventListener('click', () => {
+    toggle.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return
         const expanded = !expandedTodos.has(String(todo.id))
         if (expanded) expandedTodos.add(String(todo.id))
         else expandedTodos.delete(String(todo.id))

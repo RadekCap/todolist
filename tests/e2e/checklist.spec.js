@@ -20,6 +20,25 @@ async function fetchItems(page, todoId) {
 }
 
 test.describe('Todo checklist', () => {
+    test('modifier clicks on the checklist toggle select the parent todo', async ({ authedPage }) => {
+        const parentName = unique('ChecklistSelection')
+        await addTodo(authedPage, parentName)
+
+        const parent = todoItem(authedPage, parentName)
+        const toggle = parent.locator('.todo-checklist-toggle')
+        await toggle.click({ modifiers: ['Control'] })
+        await expect(parent).toHaveClass(/selected/)
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+        await authedPage.click('#clearSelectionBtn')
+        await toggle.click({ modifiers: ['Shift'] })
+        await expect(parent).toHaveClass(/selected/)
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+        await authedPage.click('#clearSelectionBtn')
+        await deleteTodo(authedPage, parentName)
+    })
+
     test('adds, renames, completes, and preserves ordered items after reload', async ({ authedPage }) => {
         const parentName = unique('Checklist')
         const first = unique('First')
