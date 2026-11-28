@@ -46,7 +46,7 @@ export function bindChecklistControls(todoElement, todo) {
     root.addEventListener('click', event => {
         // The row uses modifier clicks for multi-selection. Let those clicks
         // reach it when the checklist toggle occupies the row's click target.
-        if (event.target.closest('.todo-checklist-toggle') &&
+        if (!event.target.closest('.todo-checklist-panel') &&
             (event.ctrlKey || event.metaKey || event.shiftKey)) return
         event.stopPropagation()
     })

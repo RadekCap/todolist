@@ -31,6 +31,11 @@ test.describe('Todo checklist', () => {
         await expect(toggle).toHaveAttribute('aria-expanded', 'false')
 
         await authedPage.click('#clearSelectionBtn')
+        await parent.click({ modifiers: ['Control'] })
+        await expect(parent).toHaveClass(/selected/)
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+        await authedPage.click('#clearSelectionBtn')
         await toggle.click({ modifiers: ['Shift'] })
         await expect(parent).toHaveClass(/selected/)
         await expect(toggle).toHaveAttribute('aria-expanded', 'false')
