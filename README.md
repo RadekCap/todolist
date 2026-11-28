@@ -41,9 +41,9 @@ This project maintains a comprehensive test suite spanning unit and end-to-end t
 
 | Layer | Tests | Files | Scope |
 |-------|-------|-------|----------|
-| **Unit** (Vitest) | 1,173 | 25 | Services, utilities, and core modules |
+| **Unit** (Vitest) | 1,175 | 25 | Services, utilities, and core modules |
 | **E2E** (Playwright) | 418 | 65 | Auth, todos, projects, navigation, settings, recurrence, and more |
-| **Total** | **1,591** | **90** | |
+| **Total** | **1,593** | **90** | |
 
 - Counts checked on 2026-11-28 with `npm run test:unit` and `npx playwright test --list`
 - Unit tests run with the **v8 coverage provider** and cover all services, utilities, and core modules

@@ -68,31 +68,58 @@ export async function initializeEncryption(user, password) {
         throw new Error('Failed to load encryption settings: ' + settingsError.message)
     }
 
-    let salt
-    if (settings && settings.encryption_salt) {
-        // Use existing salt
-        salt = CryptoUtils.base64ToArray(settings.encryption_salt)
-    } else {
-        // Generate new salt for new users
-        salt = CryptoUtils.generateSalt()
-        const saltBase64 = CryptoUtils.arrayToBase64(salt)
+    let saltBase64 = settings?.encryption_salt
+    if (!saltBase64) {
+        const candidate = CryptoUtils.arrayToBase64(CryptoUtils.generateSalt())
+        const values = {
+            user_id: user.id,
+            encryption_salt: candidate,
+            updated_at: new Date().toISOString()
+        }
 
-        // Save salt to user_settings
-        const { error: updateError } = await supabase
-            .from('user_settings')
-            .upsert({
-                user_id: user.id,
-                encryption_salt: saltBase64,
-                updated_at: new Date().toISOString()
-            }, { onConflict: 'user_id' })
+        // A new user may not have a settings row yet. Do not overwrite a row
+        // another login created while this client was reading it.
+        if (!settings) {
+            const { data, error: insertError } = await supabase
+                .from('user_settings')
+                .upsert(values, { onConflict: 'user_id', ignoreDuplicates: true })
+                .select('encryption_salt')
+            if (insertError) {
+                throw new Error('Failed to save encryption salt: ' + insertError.message)
+            }
+            if (data?.length) saltBase64 = data[0].encryption_salt
+        }
 
-        if (updateError) {
-            throw new Error('Failed to save encryption salt: ' + updateError.message)
+        // Settings rows can exist without a salt. Only the first concurrent
+        // login may fill that null value; later logins use the winning salt.
+        if (!saltBase64) {
+            const { data, error: updateError } = await supabase
+                .from('user_settings')
+                .update({ encryption_salt: candidate, updated_at: values.updated_at })
+                .eq('user_id', user.id)
+                .is('encryption_salt', null)
+                .select('encryption_salt')
+            if (updateError) {
+                throw new Error('Failed to save encryption salt: ' + updateError.message)
+            }
+            if (data?.length) saltBase64 = data[0].encryption_salt
+        }
+
+        if (!saltBase64) {
+            const { data, error: reloadError } = await supabase
+                .from('user_settings')
+                .select('encryption_salt')
+                .eq('user_id', user.id)
+                .single()
+            if (reloadError || !data?.encryption_salt) {
+                throw new Error('Failed to load encryption salt after concurrent login')
+            }
+            saltBase64 = data.encryption_salt
         }
     }
 
     // Derive encryption key from password and salt
-    const encryptionKey = await CryptoUtils.deriveKey(password, salt)
+    const encryptionKey = await CryptoUtils.deriveKey(password, CryptoUtils.base64ToArray(saltBase64))
     store.set('encryptionKey', encryptionKey)
     return encryptionKey
 }
