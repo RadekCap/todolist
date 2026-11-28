@@ -39,14 +39,15 @@ A full-featured, single-page GTD (Getting Things Done) application with end-to-e
 
 This project maintains a comprehensive test suite spanning unit and end-to-end tests.
 
-| Layer | Tests | Files | Coverage |
+| Layer | Tests | Files | Scope |
 |-------|-------|-------|----------|
-| **Unit** (Vitest) | 1,085 | 25 | 92% statements · 83% branches · 95% functions · 93% lines |
-| **E2E** (Playwright) | 414 | 65 | Auth, todos, projects, navigation, settings, recurrence, and more |
-| **Total** | **1,499** | **90** | |
+| **Unit** (Vitest) | 1,173 | 25 | Services, utilities, and core modules |
+| **E2E** (Playwright) | 418 | 65 | Auth, todos, projects, navigation, settings, recurrence, and more |
+| **Total** | **1,591** | **90** | |
 
+- Counts checked on 2026-11-28 with `npm run test:unit` and `npx playwright test --list`
 - Unit tests run with the **v8 coverage provider** and cover all services, utilities, and core modules
-- E2E tests run against the **live Supabase instance** in Chromium across **8 parallel shards**
+- E2E tests run against a **local Supabase instance** in Chromium across **8 CI groups**
 - CSS selectors are validated against `index.html` on every commit via a pre-commit hook and CI
 
 ## Getting Started
@@ -73,4 +74,4 @@ No build step — all code runs as static ES6 modules served directly by GitHub 
 
 ## License
 
-Private repository.
+No license file is currently included.

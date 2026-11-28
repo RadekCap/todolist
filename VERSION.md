@@ -15,7 +15,7 @@ The application follows [Semantic Versioning](https://semver.org/):
 **Automatic Version Increment (PATCH):**
 - When a PR is merged to `main`, GitHub Actions automatically increments the PATCH version
 - Example: 1.0.0 → 1.0.1 → 1.0.2
-- The workflow updates both `app.js` and `VERSION.md`
+- The workflow updates `app.js`, `VERSION.md`, `package.json`, and `package-lock.json`
 - Changes are committed automatically by `github-actions[bot]`
 
 **Manual Version Update (MINOR/MAJOR):**
@@ -28,7 +28,7 @@ When preparing a feature release or breaking change:
 
 ## Changelog
 
-### Version 2.2.0 (Current)
+### Version 2.2.0
 **Release Date:** 2026-02-05
 
 **New Features:**
@@ -138,19 +138,15 @@ When preparing a feature release or breaking change:
 
 ---
 
-## Future Versions
+## Potential Future Work
 
-### Planned for 2.1.0
-- Todo editing inline
-- Recurring tasks
-- Task notes/descriptions expansion
-- Subtasks support
+These ideas have no assigned release version:
 
-### Planned for 2.2.0
+- Inline todo editing
+- Subtasks
 - Calendar view
 - Time tracking
-- Tags system
-- Export/import functionality
+- Tags beyond the existing categories and contexts
 
 ---
 
@@ -159,7 +155,7 @@ When preparing a feature release or breaking change:
 ### Automatic Updates (via GitHub Actions)
 - **PATCH versions** are incremented automatically when PRs merge to `main`
 - Workflow file: `.github/workflows/auto-version-bump.yml`
-- Updates: `app.js` (APP_VERSION) and `VERSION.md` (Current Version)
+- Updates: `app.js` (APP_VERSION), `VERSION.md` (Current Version), `package.json`, and `package-lock.json`
 - No manual intervention required
 
 ### Manual Release Checklist (MINOR/MAJOR versions)
@@ -167,6 +163,7 @@ When preparing a feature release or breaking change:
 When preparing a feature or breaking change release:
 
 - [ ] Manually update `APP_VERSION` constant in `app.js`
+- [ ] Update `package.json` and `package-lock.json` with `npm version X.Y.Z --no-git-tag-version --ignore-scripts`
 - [ ] Update this `VERSION.md` file with changelog entry
 - [ ] Update "Current Version" at bottom of this file
 - [ ] Commit: `chore: Bump version to X.Y.Z`
