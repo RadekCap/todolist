@@ -170,7 +170,7 @@ Modals are used for adding/editing todos, managing projects, managing areas, imp
 ### GitHub Actions Workflows
 - **`auto-version-bump.yml`**: Auto-increments PATCH version on merge to main, updates `APP_VERSION` in `app.js` and `VERSION.md`
 - **`css-selector-check.yml`**: Validates CSS selectors in `styles.css` match elements in `index.html`
-- **`deploy-pages.yml`**: Deploys to GitHub Pages from root directory
+- **`deploy-pages.yml`**: Checks required production Supabase tables, then deploys to GitHub Pages from root directory
 - **`e2e-tests.yml`**: Runs Playwright tests in grouped shards (auth, todos, projects, etc.) on PRs
 - **`unit-tests.yml`**: Runs Vitest on PRs
 
@@ -182,6 +182,8 @@ Modals are used for adding/editing todos, managing projects, managing areas, imp
 ## Deployment
 
 **GitHub Pages:** Deployed from `main` branch, root directory. Auto-deploys on push to main. No build step — static files served directly.
+
+The deployment job runs `node scripts/check-production-schema.mjs` before uploading files. It uses the app's public Supabase URL and anonymous key to confirm that required tables are exposed through PostgREST. Add checks for new database features when introducing their migrations. The check confirms API availability; review migration security policies separately.
 
 ## Code Style
 

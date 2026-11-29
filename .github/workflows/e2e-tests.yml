@@ -11,6 +11,8 @@ on:
       - 'playwright.config.js'
       - 'package.json'
       - 'migrations/**'
+      - 'scripts/check-production-schema.mjs'
+      - '.github/workflows/deploy-pages.yml'
       - '.github/workflows/e2e-tests.yml'
   merge_group:
     branches: [main]
