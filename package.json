@@ -2,6 +2,7 @@
   "name": "todolist",
   "version": "2.3.3",
   "private": true,
+  "license": "MIT",
   "description": "A single-page todo list application with user authentication and cloud sync",
   "scripts": {
     "check:css": "node scripts/check-css-selectors.js",

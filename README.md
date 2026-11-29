@@ -77,4 +77,4 @@ No build step — all code runs as static ES6 modules served directly by GitHub 
 
 ## License
 
-No license file is currently included.
+Licensed under the [MIT License](LICENSE).
