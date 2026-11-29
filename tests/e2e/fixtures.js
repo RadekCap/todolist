@@ -16,9 +16,19 @@ export const test = base.extend({
      * Provides a page that is already authenticated.
      * Logs in via the UI and waits for the app to be ready.
      */
-    authedPage: async ({ page }, use) => {
+    authedPage: async ({ page }, use, testInfo) => {
         const email = process.env.TEST_USER_EMAIL
         const password = process.env.TEST_USER_PASSWORD
+
+        if (testInfo.project.name === 'webkit') {
+            page.on('requestfailed', request => {
+                console.error(`[webkit] Request failed: ${request.method()} ${request.url()} (${request.failure()?.errorText})`)
+            })
+            page.on('response', response => {
+                if (response.status() >= 400) console.error(`[webkit] HTTP ${response.status()}: ${response.url()}`)
+            })
+            page.on('pageerror', error => console.error(`[webkit] Page error: ${error.message}`))
+        }
 
         if (!email || !password) {
             throw new Error('TEST_USER_EMAIL and TEST_USER_PASSWORD env vars are required for authenticated tests')
