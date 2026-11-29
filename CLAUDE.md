@@ -171,7 +171,7 @@ Modals are used for adding/editing todos, managing projects, managing areas, imp
 - **`auto-version-bump.yml`**: Auto-increments PATCH version on merge to main, updates `APP_VERSION` in `app.js` and `VERSION.md`
 - **`css-selector-check.yml`**: Validates CSS selectors in `styles.css` match elements in `index.html`
 - **`deploy-pages.yml`**: Checks required production Supabase tables, then deploys to GitHub Pages from root directory
-- **`e2e-tests.yml`**: Runs Playwright tests in grouped shards (auth, todos, projects, etc.) on PRs
+- **`e2e-tests.yml`**: Runs Playwright tests in eight Chromium groups and one WebKit smoke group on PRs
 - **`unit-tests.yml`**: Runs Vitest on PRs
 
 ### Pre-commit Hook
