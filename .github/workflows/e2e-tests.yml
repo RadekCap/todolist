@@ -110,6 +110,9 @@ jobs:
               tests/e2e/xss-prevention.spec.js
               tests/e2e/modal-keyboard.spec.js
               tests/e2e/modal-focus-keyboard.spec.js
+          - group: webkit-smoke
+            browser: webkit
+            specs: tests/e2e/webkit-smoke.spec.js
     name: test (${{ matrix.group }})
     steps:
       - uses: actions/checkout@v5
@@ -170,8 +173,8 @@ jobs:
           echo "SUPABASE_SERVICE_ROLE_KEY=${SERVICE_ROLE_KEY}" >> "$GITHUB_ENV"
 
       - run: npm ci
-      - run: npx playwright install chromium --with-deps
-      - run: npx playwright test ${{ matrix.specs }}
+      - run: npx playwright install ${{ matrix.browser || 'chromium' }} --with-deps
+      - run: npx playwright test --project=${{ matrix.browser || 'chromium' }} ${{ matrix.specs }}
         env:
           SUPABASE_URL: ${{ env.SUPABASE_URL }}
           SUPABASE_KEY: ${{ env.SUPABASE_KEY }}

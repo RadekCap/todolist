@@ -17,7 +17,13 @@ export default defineConfig({
     projects: [
         {
             name: 'chromium',
+            testIgnore: '**/webkit-smoke.spec.js',
             use: { browserName: 'chromium' }
+        },
+        {
+            name: 'webkit',
+            testMatch: '**/webkit-smoke.spec.js',
+            use: { browserName: 'webkit' }
         }
     ],
     webServer: {

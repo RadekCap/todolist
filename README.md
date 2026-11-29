@@ -42,13 +42,13 @@ This project maintains a comprehensive test suite spanning unit and end-to-end t
 
 | Layer | Tests | Files | Scope |
 |-------|-------|-------|----------|
-| **Unit** (Vitest) | 1,186 | 26 | Services, utilities, and core modules |
-| **E2E** (Playwright) | 421 | 66 | Auth, todos, projects, navigation, settings, recurrence, and more |
-| **Total** | **1,607** | **92** | |
+| **Unit** (Vitest) | 1,189 | 27 | Services, utilities, and core modules |
+| **E2E** (Playwright) | 424 | 67 | Auth, todos, projects, navigation, settings, recurrence, and more |
+| **Total** | **1,613** | **94** | |
 
-- Counts checked on 2026-11-28 with `npm run test:unit` and `npx playwright test --list`
+- Counts checked on 2026-11-29 with `npm run test:unit` and `npx playwright test --list`
 - Unit tests run with the **v8 coverage provider** and cover all services, utilities, and core modules
-- E2E tests run against a **local Supabase instance** in Chromium across **8 CI groups**
+- E2E tests run against a **local Supabase instance** in eight Chromium groups and one WebKit smoke group
 - CSS selectors are validated against `index.html` on every commit via a pre-commit hook and CI
 
 ## Getting Started
