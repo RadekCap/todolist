@@ -381,6 +381,10 @@ export async function updateTemplateRecurrence(templateId, recurrenceRule, endCo
  * @returns {Promise<Object>} The updated todo (now linked to template)
  */
 export async function convertToRecurring(todoId, todoData, recurrenceRule, endCondition) {
+    if (store.get('checklistItems').some(item => String(item.todo_id) === String(todoId))) {
+        throw new Error('Remove checklist items before making this todo recurring')
+    }
+
     const currentUser = store.get('currentUser')
     const { text, categoryId, projectId, priorityId, gtdStatus, contextId, dueDate, comment } = todoData
 

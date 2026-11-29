@@ -1422,6 +1422,98 @@ body.sidebar-resizing * {
     display: block; /* Ensure block display to prevent inline flex issues on Safari iOS */
 }
 
+.todo-checklist {
+    margin-top: 6px;
+    font-size: 13px;
+}
+
+.todo-checklist-toggle,
+.todo-checklist-edit,
+.todo-checklist-delete,
+.todo-checklist-add button {
+    border: 0;
+    background: none;
+    color: var(--accent-color);
+    cursor: pointer;
+    padding: 4px 6px;
+    font: inherit;
+    min-height: 40px;
+}
+
+.todo-checklist-checkbox {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: var(--accent-color);
+}
+
+.todo-checklist-toggle:hover,
+.todo-checklist-edit:hover,
+.todo-checklist-delete:hover {
+    text-decoration: underline;
+}
+
+.todo-checklist-panel {
+    margin-top: 6px;
+    padding: 8px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.04);
+}
+
+.todo-checklist-panel[hidden] {
+    display: none;
+}
+
+.todo-checklist-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.todo-checklist-item,
+.todo-checklist-label,
+.todo-checklist-add {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.todo-checklist-item {
+    min-height: 40px;
+}
+
+.todo-checklist-label {
+    flex: 1;
+    min-width: 0;
+}
+
+.todo-checklist-text {
+    overflow-wrap: anywhere;
+}
+
+.todo-checklist-text.completed {
+    text-decoration: line-through;
+    opacity: 0.6;
+}
+
+.todo-checklist-add {
+    margin-top: 6px;
+}
+
+.todo-checklist-add-input,
+.todo-checklist-rename-input {
+    min-width: 0;
+    flex: 1;
+    padding: 6px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    font: inherit;
+}
+
+.todo-checklist-add button {
+    min-height: 40px;
+}
+
 .todo-item.completed .todo-text {
     text-decoration: line-through;
     color: #999;

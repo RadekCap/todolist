@@ -40,6 +40,7 @@ jobs:
           - group: todos
             specs: >-
               tests/e2e/todos.spec.js
+              tests/e2e/checklist.spec.js
               tests/e2e/todo-fields.spec.js
               tests/e2e/scheduled-dates.spec.js
               tests/e2e/delete-all-done.spec.js
@@ -164,6 +165,7 @@ jobs:
 
           echo "SUPABASE_URL=${API_URL}" >> "$GITHUB_ENV"
           echo "SUPABASE_KEY=${ANON_KEY}" >> "$GITHUB_ENV"
+          echo "SUPABASE_SERVICE_ROLE_KEY=${SERVICE_ROLE_KEY}" >> "$GITHUB_ENV"
 
       - run: npm ci
       - run: npx playwright install chromium --with-deps
@@ -171,6 +173,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ env.SUPABASE_URL }}
           SUPABASE_KEY: ${{ env.SUPABASE_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ env.SUPABASE_SERVICE_ROLE_KEY }}
           TEST_USER_EMAIL: test@e2e.local
           TEST_USER_PASSWORD: testpass123
       - uses: actions/upload-artifact@v5

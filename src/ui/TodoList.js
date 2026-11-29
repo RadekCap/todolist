@@ -9,6 +9,7 @@ import { getPriorityById } from '../services/priorities.js'
 import { getContextById } from '../services/contexts.js'
 import { getDailyQuote } from '../services/quotes.js'
 import { getIcon } from '../utils/icons.js'
+import { getChecklistMarkup, bindChecklistControls } from './TodoChecklist.js'
 
 /**
  * Get human-readable label for a GTD status
@@ -280,6 +281,7 @@ export function renderTodos(container, options = {}) {
             <div class="todo-content">
                 <span class="todo-text">${recurringIcon}${escapeHtml(todo.text)}</span>
                 ${commentHtml}
+                ${getChecklistMarkup(todo)}
             </div>
             <div class="todo-meta">
                 ${gtdBadge}
@@ -319,6 +321,7 @@ export function renderTodos(container, options = {}) {
 
         const checkbox = li.querySelector('.todo-checkbox')
         checkbox.addEventListener('change', () => toggleTodo(todo.id))
+        bindChecklistControls(li, todo)
 
         // Click on todo text opens edit modal
         const todoText = li.querySelector('.todo-text')

@@ -19,6 +19,7 @@ import {
     loadNotificationSettings, saveNotificationSettings
 } from './src/services/settings.js'
 import { loadTodos, addTodo, toggleTodo, deleteTodo, getGtdCount, clearTodoSelection, bulkDeleteTodos } from './src/services/todos.js'
+import { loadChecklistItems } from './src/services/checklist.js'
 import { performUndo, clearUndoStack } from './src/services/undo.js'
 import { loadProjects, addProject, deleteProject, selectProject } from './src/services/projects.js'
 import { loadProjectTemplates, addProjectTemplate } from './src/services/project-templates.js'
@@ -44,7 +45,7 @@ import { ModalManager } from './src/ui/ModalManager.js'
 import { MarqueeSelect } from './src/ui/MarqueeSelect.js'
 
 // Application version
-const APP_VERSION = '2.2.108'
+const APP_VERSION = '2.3.0'
 
 class TodoApp {
     constructor() {
@@ -318,6 +319,8 @@ class TodoApp {
         })
         store.subscribe('showProjectsView', () => this.render())
         store.subscribe('todos', () => this.renderAll())
+        store.subscribe('checklistItems', () => this.render())
+        store.subscribe('checklistAvailable', () => this.render())
         store.subscribe('projects', () => {
             renderProjects(this.projectList)
             this.todoModal.updateProjectSelect()
@@ -767,7 +770,8 @@ class TodoApp {
                 loadPriorities(),
                 loadContexts(),
                 loadProjects(),
-                loadTodos()
+                loadTodos(),
+                loadChecklistItems()
             ])
         } catch (error) {
             console.error('Failed to load application data:', error)
@@ -827,6 +831,7 @@ class TodoApp {
                 loadContexts(),
                 loadProjects(),
                 loadTodos(),
+                loadChecklistItems(),
                 loadProjectTemplates()
             ])
         } catch (error) {

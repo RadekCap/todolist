@@ -979,6 +979,14 @@ describe('todos-recurrence', () => {
             ])
         })
 
+        it('does not hide an existing checklist by converting its parent to recurring', async () => {
+            store.set('checklistItems', [{ id: 1, todo_id: 'existing-todo', text: 'Step' }])
+
+            await expect(convertToRecurring('existing-todo', todoData, recurrenceRule, endCondition))
+                .rejects.toThrow('Remove checklist items')
+            expect(mockSupabase.from).not.toHaveBeenCalled()
+        })
+
         it('creates a template and links the existing todo', async () => {
             const templateResult = [{ id: 'tmpl-conv' }]
             const updateResult = [{ id: 'existing-todo', template_id: 'tmpl-conv', text: 'Existing task' }]

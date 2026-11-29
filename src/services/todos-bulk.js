@@ -3,6 +3,7 @@ import { store } from '../core/store.js'
 import { events, Events } from '../core/events.js'
 import { encrypt, decrypt } from './auth.js'
 import { pushUndo } from './undo.js'
+import { removeChecklistItemsForTodos, restoreChecklistItems } from './checklist.js'
 
 /**
  * Bulk delete multiple todos
@@ -14,6 +15,7 @@ export async function bulkDeleteTodos(todoIds) {
     // Capture todos before deletion for undo
     const allTodos = store.get('todos')
     const deletedTodos = allTodos.filter(t => todoIds.includes(t.id))
+    const deletedChecklistItems = store.get('checklistItems').filter(item => todoIds.some(id => String(id) === String(item.todo_id)))
 
     const { error } = await supabase
         .from('todos')
@@ -27,6 +29,7 @@ export async function bulkDeleteTodos(todoIds) {
 
     const todos = allTodos.filter(t => !todoIds.includes(t.id))
     store.set('todos', todos)
+    removeChecklistItemsForTodos(todoIds)
 
     // Clear selection
     store.set('selectedTodoIds', new Set())
@@ -37,7 +40,11 @@ export async function bulkDeleteTodos(todoIds) {
     // Push undo action
     if (deletedTodos.length > 0) {
         pushUndo(`Deleted ${deletedTodos.length} item(s)`, async () => {
-            await bulkRestoreTodos(deletedTodos)
+            const restoredTodos = await bulkRestoreTodos(deletedTodos)
+            for (let i = 0; i < deletedTodos.length; i++) {
+                const items = deletedChecklistItems.filter(item => String(item.todo_id) === String(deletedTodos[i].id))
+                await restoreChecklistItems(restoredTodos[i].id, items)
+            }
         })
     }
 }
@@ -227,6 +234,7 @@ async function bulkRestoreTodos(todos) {
     const currentTodos = [...store.get('todos'), ...restoredTodos]
     store.set('todos', currentTodos)
     events.emit(Events.TODOS_UPDATED, currentTodos)
+    return restoredTodos
 }
 
 /**

@@ -4,6 +4,7 @@ import { events, Events } from '../core/events.js'
 import { encrypt, decrypt } from './auth.js'
 import { checkPendingRecurrences, generateNextRecurrence } from './todos-recurrence.js'
 import { pushUndo } from './undo.js'
+import { getChecklistItems, removeChecklistItemsForTodos, restoreChecklistItems } from './checklist.js'
 
 // Re-export all sub-modules so existing imports continue to work
 export * from './todos-filters.js'
@@ -272,6 +273,7 @@ export async function toggleTodo(todoId) {
 export async function deleteTodo(todoId) {
     // Capture todo data before deletion for undo
     const deletedTodo = store.get('todos').find(t => t.id === todoId)
+    const deletedChecklistItems = getChecklistItems(todoId)
 
     const { error } = await supabase
         .from('todos')
@@ -285,13 +287,15 @@ export async function deleteTodo(todoId) {
 
     const todos = store.get('todos').filter(t => t.id !== todoId)
     store.set('todos', todos)
+    removeChecklistItemsForTodos([todoId])
     events.emit(Events.TODO_DELETED, todoId)
 
     // Push undo action
     if (deletedTodo) {
         const todoText = deletedTodo.text
         pushUndo(`Deleted "${truncate(todoText)}"`, async () => {
-            await restoreTodo(deletedTodo)
+            const restoredTodo = await restoreTodo(deletedTodo)
+            await restoreChecklistItems(restoredTodo.id, deletedChecklistItems)
         })
     }
 }
@@ -439,6 +443,7 @@ async function restoreTodo(todo) {
     const todos = [...store.get('todos'), restoredTodo]
     store.set('todos', todos)
     events.emit(Events.TODO_ADDED, restoredTodo)
+    return restoredTodo
 }
 
 export async function updateTodoProject(todoId, projectId) {

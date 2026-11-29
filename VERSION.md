@@ -28,6 +28,18 @@ When preparing a feature release or breaking change:
 
 ## Changelog
 
+### Version 2.3.0
+**Prepared:** 2026-11-28
+
+**New Features:**
+- One-level, encrypted checklist items on ordinary todos, with completion counts and keyboard controls
+- Checklist data in Text, JSON, CSV, and XML exports
+
+**Database:**
+- Migration 018 adds checklist storage, row-level security, and a parent ownership constraint
+
+---
+
 ### Version 2.2.0
 **Release Date:** 2026-02-05
 
@@ -143,7 +155,7 @@ When preparing a feature release or breaking change:
 These ideas have no assigned release version:
 
 - Inline todo editing
-- Subtasks
+- Nested subtasks and recurring checklist support
 - Calendar view
 - Time tracking
 - Tags beyond the existing categories and contexts
@@ -172,5 +184,5 @@ When preparing a feature or breaking change release:
 
 ---
 
-**Current Version:** 2.2.108
-**Last Updated:** 2026-11-13
+**Current Version:** 2.3.0
+**Last Updated:** 2026-11-28

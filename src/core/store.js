@@ -12,6 +12,8 @@ class Store {
 
             // Data collections
             todos: [],
+            checklistItems: [],
+            checklistAvailable: false,
             templates: [], // Recurring todo templates
             categories: [],
             priorities: [],
@@ -127,6 +129,8 @@ class Store {
             encryptionKey: null,
             pendingUser: null,
             todos: [],
+            checklistItems: [],
+            checklistAvailable: false,
             templates: [],
             categories: [],
             priorities: [],

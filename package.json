@@ -1,6 +1,6 @@
 {
   "name": "todolist",
-  "version": "2.2.108",
+  "version": "2.3.0",
   "private": true,
   "description": "A single-page todo list application with user authentication and cloud sync",
   "scripts": {

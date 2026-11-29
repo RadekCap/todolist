@@ -101,6 +101,7 @@ npm run check:css
 - **`contexts`**: id, user_id, name, created_at
 - **`priorities`**: id, user_id, name, color, level, created_at
 - **`user_settings`**: id, user_id, theme, username, encryption_salt, density_mode, created_at
+- **`todo_checklist_items`**: id, todo_id, user_id, encrypted text, completed, sort_order, created_at
 
 ### Row Level Security (RLS)
 All tables use RLS policies to ensure users only access their own data:
@@ -109,7 +110,7 @@ auth.uid() = user_id
 ```
 
 ### Database Migrations
-Migration files live in `migrations/` (001 through 014), each containing SQL with table creation, RLS policies, triggers, and indexes.
+Migration files live in `migrations/` (000 through 018), each containing SQL with table creation, RLS policies, triggers, and indexes.
 
 To add new database features:
 1. Create a new migration file in `migrations/` (e.g., `015_description.sql`)
