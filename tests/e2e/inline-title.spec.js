@@ -13,10 +13,14 @@ test('rename inline while keeping full editing and other fields available', asyn
     await page.fill('#modalTodoInput', original)
     await page.fill('#modalCommentInput', 'Keep this comment')
     await page.fill('#modalDueDateInput', dueDate)
+    // Entering a due date selects Scheduled automatically; keep this todo in
+    // Inbox so the test covers both Inbox and the virtual Scheduled view.
+    await page.selectOption('#modalGtdStatusSelect', 'inbox')
     await page.click('#addTodoForm button[type="submit"]')
     await expect(page.locator('#addTodoModal')).not.toBeVisible()
 
     let item = page.locator('.todo-item', { hasText: original })
+    await expect(item).toBeVisible()
     await item.getByRole('button', { name: 'Edit title' }).click()
     const input = item.getByRole('textbox', { name: 'Todo title' })
     await expect(input).toBeFocused()
