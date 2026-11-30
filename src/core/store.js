@@ -31,6 +31,9 @@ class Store {
 
             // UI state
             showProjectsView: false,
+            scheduledView: 'list',
+            calendarMonth: null,
+            calendarSelectedDate: null,
             editingTodoId: null,
             searchQuery: '',
 
@@ -144,6 +147,9 @@ class Store {
             selectedAreaId: 'all',
             selectedGtdStatus: 'inbox',
             showProjectsView: false,
+            scheduledView: 'list',
+            calendarMonth: null,
+            calendarSelectedDate: null,
             editingTodoId: null,
             searchQuery: '',
             selectedTodoIds: new Set(),
