@@ -10,6 +10,48 @@ export function getChecklistItems(todoId) {
         .sort((a, b) => a.sort_order - b.sort_order || Number(a.id) - Number(b.id))
 }
 
+/** Read the source occurrence from the database so recurrence catch-up does not
+ * depend on whether the session's checklist load has finished. */
+export async function getRecurrenceChecklistSource(todoId) {
+    if (todoId == null) return []
+
+    const { data, error } = await supabase.from(TABLE)
+        .select('text, sort_order')
+        .eq('todo_id', todoId)
+        .eq('user_id', store.get('currentUser').id)
+        .order('sort_order', { ascending: true })
+        .order('id', { ascending: true })
+
+    if (error) {
+        if (error.code === 'PGRST205' || error.code === '42P01') {
+            store.set('checklistAvailable', false)
+            return []
+        }
+        throw error
+    }
+    return Promise.all(data.map(async item => ({
+        text: await decrypt(item.text),
+        sort_order: item.sort_order
+    })))
+}
+
+/** Insert a fresh, incomplete copy without publishing it to the local store.
+ * The caller publishes it after the whole recurrence generation succeeds. */
+export async function createRecurrenceChecklistCopy(todoId, sourceItems) {
+    if (!sourceItems.length) return []
+    const values = await Promise.all(sourceItems.map(async item => ({
+        todo_id: todoId,
+        user_id: store.get('currentUser').id,
+        text: await encrypt(item.text),
+        completed: false,
+        sort_order: item.sort_order
+    })))
+    const { data, error } = await supabase.from(TABLE).insert(values).select()
+    if (error) throw error
+    if (data?.length !== values.length) throw new Error('Checklist copy was incomplete')
+    return Promise.all(data.map(async item => ({ ...item, text: await decrypt(item.text) })))
+}
+
 export async function loadChecklistItems() {
     const pageSize = 1000
     const rows = []
@@ -46,8 +88,8 @@ export async function loadChecklistItems() {
 
 export async function addChecklistItem(todoId, text) {
     const parent = store.get('todos').find(todo => String(todo.id) === String(todoId))
-    if (!parent || parent.template_id || parent.is_template) {
-        throw new Error('Checklist items require an ordinary todo')
+    if (!parent || parent.is_template) {
+        throw new Error('Checklist items require a visible todo')
     }
 
     const trimmed = text.trim()
