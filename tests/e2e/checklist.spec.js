@@ -38,8 +38,10 @@ test.describe('Todo checklist', () => {
         const input = first.locator('.todo-checklist-add-input')
         await input.fill(firstStep)
         await input.press('Enter')
+        await expect(first.locator('.todo-checklist-item')).toHaveCount(1)
         await input.fill(secondStep)
         await input.press('Enter')
+        await expect(first.locator('.todo-checklist-item')).toHaveCount(2)
         await first.locator('.todo-checklist-item').first().locator('.todo-checklist-checkbox').check()
         await expect(first.locator('.todo-checklist-toggle')).toContainText('1/2')
 
@@ -94,6 +96,7 @@ test.describe('Todo checklist', () => {
         await first.locator('.todo-checklist-toggle').click()
         await first.locator('.todo-checklist-add-input').fill(step)
         await first.locator('.todo-checklist-add-input').press('Enter')
+        await expect(first.locator('.todo-checklist-item')).toHaveCount(1)
         await first.locator('.todo-text').click()
         await authedPage.click('.modal-tab[data-tab="repeat"]')
         await authedPage.selectOption('#modalRepeatSelect', 'daily')
