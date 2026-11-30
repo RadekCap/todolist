@@ -156,7 +156,6 @@ These ideas have no assigned release version:
 
 - Inline todo editing
 - Nested subtasks and recurring checklist support
-- Calendar view
 - Time tracking
 - Tags beyond the existing categories and contexts
 
