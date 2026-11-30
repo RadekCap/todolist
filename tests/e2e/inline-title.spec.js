@@ -21,6 +21,8 @@ test('rename inline while keeping full editing and other fields available', asyn
 
     let item = page.locator('.todo-item', { hasText: original })
     await expect(item).toBeVisible()
+    const todoId = await item.getAttribute('data-todo-id')
+    item = page.locator(`.todo-item[data-todo-id="${todoId}"]`)
     await item.getByRole('button', { name: 'Edit title' }).click()
     const input = item.getByRole('textbox', { name: 'Todo title' })
     await expect(input).toBeFocused()
@@ -30,8 +32,7 @@ test('rename inline while keeping full editing and other fields available', asyn
     await input.fill(renamed)
     await input.press('Enter')
 
-    item = page.locator('.todo-item', { hasText: renamed })
-    await expect(item).toBeVisible()
+    await expect(item.locator('.todo-text')).toHaveText(renamed)
     await item.getByRole('button', { name: 'Edit title' }).click()
     await item.getByRole('textbox', { name: 'Todo title' }).fill('Discard this draft')
     await page.keyboard.press('Escape')
@@ -45,11 +46,9 @@ test('rename inline while keeping full editing and other fields available', asyn
     await page.keyboard.press('Escape')
 
     await page.click('.gtd-tab.scheduled')
-    item = page.locator('.todo-item', { hasText: renamed })
     await expect(item.getByRole('button', { name: 'Edit title' })).toBeVisible()
     await item.locator('.todo-checkbox').check()
     await page.click('.gtd-tab.done')
-    item = page.locator('.todo-item', { hasText: renamed })
     await expect(item.getByRole('button', { name: 'Edit title' })).toBeVisible()
     await item.locator('.delete-btn').click()
     await expect(item).not.toBeAttached()
