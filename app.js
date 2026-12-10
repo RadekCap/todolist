@@ -45,7 +45,7 @@ import { ModalManager } from './src/ui/ModalManager.js'
 import { MarqueeSelect } from './src/ui/MarqueeSelect.js'
 
 // Application version
-const APP_VERSION = '2.3.4'
+const APP_VERSION = '2.3.5'
 
 class TodoApp {
     constructor() {
