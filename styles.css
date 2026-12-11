@@ -1412,6 +1412,96 @@ body.sidebar-resizing * {
     display: block; /* Ensure block display to prevent inline flex issues on Safari iOS */
 }
 
+.todo-title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+}
+
+.todo-title-row .todo-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.inline-title-trigger {
+    flex-shrink: 0;
+    min-height: 32px;
+    padding: 4px 7px;
+    border: 1px solid var(--ios-separator);
+    border-radius: 6px;
+    background: var(--ios-bg-secondary);
+    color: var(--ios-label-secondary);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.inline-title-trigger:hover {
+    color: var(--accent-color);
+}
+
+.inline-title-form {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+
+.inline-title-input {
+    flex: 1 1 180px;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid var(--ios-separator);
+    border-radius: 6px;
+    background: var(--ios-bg-secondary);
+    color: var(--ios-label);
+    font: inherit;
+}
+
+.inline-title-save,
+.inline-title-cancel {
+    min-height: 32px;
+    padding: 4px 8px;
+    border: 1px solid var(--ios-separator);
+    border-radius: 6px;
+    background: var(--ios-bg-secondary);
+    color: var(--ios-label);
+    font: inherit;
+    cursor: pointer;
+}
+
+.inline-title-save {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: white;
+}
+
+.inline-title-save:disabled,
+.inline-title-cancel:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.inline-title-error {
+    flex-basis: 100%;
+    color: var(--ios-red);
+    font-size: 12px;
+}
+
+.inline-title-error:empty {
+    display: none;
+}
+
+.inline-title-trigger:focus-visible,
+.inline-title-input:focus-visible,
+.inline-title-save:focus-visible,
+.inline-title-cancel:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
 .todo-comment {
     font-size: 13px;
     color: #666;

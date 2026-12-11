@@ -61,7 +61,7 @@ vi.mock('../../src/core/supabase.js', () => ({
 
 // Import after mocks are set up
 const {
-    loadTodos, addTodo, batchAddTodos, updateTodo,
+    loadTodos, addTodo, batchAddTodos, updateTodo, updateTodoTitle,
     toggleTodo, deleteTodo,
     updateTodoCategory, updateTodoContext, updateTodoGtdStatus, updateTodoProject
 } = await import('../../src/services/todos.js')
@@ -432,6 +432,45 @@ describe('todos', () => {
             expect(mockSupabase.update).toHaveBeenCalledWith(expect.objectContaining({
                 comment: null
             }))
+        })
+    })
+
+    describe('updateTodoTitle', () => {
+        it('encrypts and writes only the title while preserving linked data', async () => {
+            const original = {
+                ...store.get('todos')[1],
+                template_id: 'template-1',
+                due_date: '2026-03-15',
+                comment: 'Important'
+            }
+            store.set('todos', [store.get('todos')[0], original])
+            store.set('checklistItems', [{ id: 'check-1', todo_id: 'todo-2', text: 'Step' }])
+            const handler = vi.fn()
+            events.on(Events.TODO_UPDATED, handler)
+            mockSupabase._queueResult(null)
+
+            const updated = await updateTodoTitle('todo-2', '  Better title  ')
+
+            expect(mockSupabase.update).toHaveBeenCalledWith({ text: 'enc:Better title' })
+            expect(mockSupabase.eq).toHaveBeenCalledWith('id', 'todo-2')
+            expect(updated).toEqual({ ...original, text: 'Better title' })
+            expect(store.get('checklistItems')).toEqual([{ id: 'check-1', todo_id: 'todo-2', text: 'Step' }])
+            expect(handler).toHaveBeenCalledWith(updated)
+            events.off(Events.TODO_UPDATED)
+        })
+
+        it('skips unchanged titles and rejects empty titles', async () => {
+            const original = store.get('todos')[0]
+            expect(await updateTodoTitle('todo-1', ' Buy milk ')).toBe(original)
+            await expect(updateTodoTitle('todo-1', '  ')).rejects.toThrow('Title cannot be empty')
+            expect(mockSupabase.update).not.toHaveBeenCalled()
+        })
+
+        it('keeps local state unchanged on a save error', async () => {
+            const original = store.get('todos')[0]
+            mockSupabase._queueResult(null, { message: 'Update failed' })
+            await expect(updateTodoTitle('todo-1', 'New title')).rejects.toEqual({ message: 'Update failed' })
+            expect(store.get('todos')[0]).toBe(original)
         })
     })
 
