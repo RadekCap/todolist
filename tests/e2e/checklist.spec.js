@@ -20,6 +20,101 @@ async function fetchItems(page, todoId) {
 }
 
 test.describe('Todo checklist', () => {
+    test('conversion keeps a checklist and the next recurrence resets its items', async ({ authedPage }) => {
+        const name = unique('RecurringChecklist')
+        const firstStep = unique('FirstStep')
+        const secondStep = unique('SecondStep')
+        const dueDate = await authedPage.evaluate(() => {
+            const date = new Date()
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+        })
+        await addTodo(authedPage, name, { dueDate })
+        await authedPage.click('.gtd-tab.scheduled')
+
+        const first = todoItem(authedPage, name)
+        await expect(first).toBeVisible()
+        const firstId = await first.getAttribute('data-todo-id')
+        await first.locator('.todo-checklist-toggle').click()
+        const input = first.locator('.todo-checklist-add-input')
+        await input.fill(firstStep)
+        await input.press('Enter')
+        await expect(first.locator('.todo-checklist-item')).toHaveCount(1)
+        await input.fill(secondStep)
+        await input.press('Enter')
+        await expect(first.locator('.todo-checklist-item')).toHaveCount(2)
+        await first.locator('.todo-checklist-item').first().locator('.todo-checklist-checkbox').check()
+        await expect(first.locator('.todo-checklist-toggle')).toContainText('1/2')
+
+        await first.locator('.todo-text').click()
+        await authedPage.click('.modal-tab[data-tab="repeat"]')
+        await authedPage.selectOption('#modalRepeatSelect', 'daily')
+        await authedPage.click('#addTodoForm button[type="submit"]')
+        await expect(authedPage.locator('#addTodoModal')).not.toBeVisible()
+        await expect(first.locator('.recurring-icon')).toBeVisible()
+        await expect(first.locator('.todo-checklist-toggle')).toContainText('1/2')
+
+        await first.locator('.todo-checkbox').check()
+        const next = todoItem(authedPage, name)
+        await expect(next).toBeVisible()
+        const nextId = await next.getAttribute('data-todo-id')
+        expect(nextId).not.toBe(firstId)
+        await expect(next.locator('.todo-checklist-toggle')).toContainText('0/2')
+        await next.locator('.todo-checklist-toggle').click()
+        await expect(next.locator('.todo-checklist-text')).toHaveText([firstStep, secondStep])
+
+        const [oldStored, newStored] = await Promise.all([
+            fetchItems(authedPage, firstId), fetchItems(authedPage, nextId)
+        ])
+        expect(oldStored[0].completed).toBe(true)
+        expect(newStored.map(item => item.completed)).toEqual([false, false])
+        expect(newStored[0].id).not.toBe(oldStored[0].id)
+        expect(newStored[0].text).not.toContain(firstStep)
+
+        await authedPage.reload()
+        await waitForApp(authedPage)
+        await authedPage.click('.gtd-tab.scheduled')
+        const reloaded = authedPage.locator(`.todo-item[data-todo-id="${nextId}"]`)
+        await expect(reloaded.locator('.todo-checklist-toggle')).toContainText('0/2')
+
+        await deleteTodo(authedPage, name)
+        expect(await fetchItems(authedPage, firstId)).toEqual([])
+        expect(await fetchItems(authedPage, nextId)).toEqual([])
+    })
+
+    test('deleting one occurrence carries its checklist to the next', async ({ authedPage }) => {
+        const name = unique('DeletedOccurrenceChecklist')
+        const step = unique('CarryStep')
+        const dueDate = await authedPage.evaluate(() => {
+            const date = new Date()
+            date.setDate(date.getDate() + 1)
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+        })
+        await addTodo(authedPage, name, { dueDate })
+        await authedPage.click('.gtd-tab.scheduled')
+        const first = todoItem(authedPage, name)
+        const firstId = await first.getAttribute('data-todo-id')
+        await first.locator('.todo-checklist-toggle').click()
+        await first.locator('.todo-checklist-add-input').fill(step)
+        await first.locator('.todo-checklist-add-input').press('Enter')
+        await expect(first.locator('.todo-checklist-item')).toHaveCount(1)
+        await first.locator('.todo-text').click()
+        await authedPage.click('.modal-tab[data-tab="repeat"]')
+        await authedPage.selectOption('#modalRepeatSelect', 'daily')
+        await authedPage.click('#addTodoForm button[type="submit"]')
+        await expect(authedPage.locator('#addTodoModal')).not.toBeVisible()
+
+        await first.locator('.delete-btn').click()
+        await authedPage.locator('.recurring-delete-btn-occurrence').click()
+        await expect(authedPage.locator(`.todo-item[data-todo-id="${firstId}"]`)).not.toBeAttached()
+        const next = todoItem(authedPage, name)
+        await expect(next.locator('.todo-checklist-toggle')).toContainText('0/1')
+        await next.locator('.todo-checklist-toggle').click()
+        await expect(next.locator('.todo-checklist-text')).toHaveText(step)
+        expect(await fetchItems(authedPage, firstId)).toEqual([])
+
+        await deleteTodo(authedPage, name)
+    })
+
     test('modifier clicks on the checklist toggle select the parent todo', async ({ authedPage }) => {
         const parentName = unique('ChecklistSelection')
         await addTodo(authedPage, parentName)

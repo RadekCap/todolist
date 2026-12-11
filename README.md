@@ -15,7 +15,7 @@ A full-featured, single-page GTD (Getting Things Done) application with end-to-e
 - **Projects & Areas** — Organize tasks into projects, group projects into areas of responsibility
 - **Project Templates** — Save reusable project blueprints and create new projects from them in one click
 - **Recurring Tasks** — Daily, weekly, monthly, and custom recurrence rules
-- **Todo Checklists** — Encrypted, one-level checklist items on ordinary todos
+- **Todo Checklists** — Encrypted, one-level checklist items on ordinary and recurring todos
 - **End-to-End Encryption** — AES-256-GCM encryption with PBKDF2 key derivation — your data is encrypted before it leaves the browser
 - **User Authentication** — Secure email/password auth via Supabase
 - **Cross-device Sync** — Real-time cloud sync across all your devices
