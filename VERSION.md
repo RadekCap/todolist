@@ -156,7 +156,6 @@ These ideas have no assigned release version:
 
 - Inline todo editing
 - Nested subtasks
-- Calendar view
 - Time tracking
 - Tags beyond the existing categories and contexts
 
@@ -184,5 +183,5 @@ When preparing a feature or breaking change release:
 
 ---
 
-**Current Version:** 2.3.4
-**Last Updated:** 2026-11-29
+**Current Version:** 2.3.5
+**Last Updated:** 2026-12-10

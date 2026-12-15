@@ -222,6 +222,33 @@ export async function updateTodo(todoId, todoData) {
     return todos[todoIndex]
 }
 
+/** Rename one todo without rewriting its other fields or recurring template. */
+export async function updateTodoTitle(todoId, title) {
+    const text = title.trim()
+    if (!text) throw new Error('Title cannot be empty')
+
+    const todos = store.get('todos')
+    const todo = todos.find(item => String(item.id) === String(todoId))
+    if (!todo) throw new Error('Todo not found')
+    if (todo.text === text) return todo
+
+    const encryptedText = await encrypt(text)
+    const { error } = await supabase
+        .from('todos')
+        .update({ text: encryptedText })
+        .eq('id', todoId)
+
+    if (error) {
+        console.error('Error renaming todo:', error)
+        throw error
+    }
+
+    const updated = { ...todo, text }
+    store.set('todos', todos.map(item => String(item.id) === String(todoId) ? updated : item))
+    events.emit(Events.TODO_UPDATED, updated)
+    return updated
+}
+
 /**
  * Toggle todo completion status
  * @param {string} todoId - Todo ID

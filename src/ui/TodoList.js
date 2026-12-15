@@ -1,7 +1,7 @@
 import { store } from '../core/store.js'
 import { escapeHtml, validateColor } from '../utils/security.js'
 import { formatDateBadge, getDateGroup, getDateGroupLabel } from '../utils/dates.js'
-import { getFilteredTodos, toggleTodo, deleteTodo, updateTodoProject, updateTodoGtdStatus, getProjectTodoCount, toggleTodoSelection, selectTodoRange } from '../services/todos.js'
+import { getFilteredTodos, toggleTodo, deleteTodo, updateTodoProject, updateTodoGtdStatus, updateTodoTitle, getProjectTodoCount, toggleTodoSelection, selectTodoRange } from '../services/todos.js'
 import { deleteRecurringSeries, generateNextRecurrence } from '../services/todos-recurrence.js'
 import { getProjectPath, selectProject } from '../services/projects.js'
 import { getCategoryById } from '../services/categories.js'
@@ -11,6 +11,8 @@ import { getDailyQuote } from '../services/quotes.js'
 import { getIcon } from '../utils/icons.js'
 import { getChecklistMarkup, bindChecklistControls } from './TodoChecklist.js'
 import { getChecklistItems } from '../services/checklist.js'
+import { bindInlineTodoTitle } from './InlineTodoTitle.js'
+import { renderScheduledCalendar } from './ScheduledCalendar.js'
 
 /**
  * Get human-readable label for a GTD status
@@ -141,6 +143,11 @@ export function renderTodos(container, options = {}) {
     }
 
     const filteredTodos = getFilteredTodos()
+
+    if (state.selectedGtdStatus === 'scheduled' && state.scheduledView === 'calendar') {
+        renderScheduledCalendar(container, filteredTodos, onEditTodo)
+        return
+    }
 
     if (filteredTodos.length === 0) {
         // Special zen state for empty Inbox
@@ -280,7 +287,10 @@ export function renderTodos(container, options = {}) {
                 data-id="${todo.id}"
             >
             <div class="todo-content">
-                <span class="todo-text">${recurringIcon}${escapeHtml(todo.text)}</span>
+                <div class="todo-title-row">
+                    <span class="todo-text">${recurringIcon}${escapeHtml(todo.text)}</span>
+                    <button type="button" class="inline-title-trigger" aria-label="Edit title">Rename</button>
+                </div>
                 ${commentHtml}
                 ${getChecklistMarkup(todo)}
             </div>
@@ -329,6 +339,7 @@ export function renderTodos(container, options = {}) {
             }
         })
         bindChecklistControls(li, todo)
+        bindInlineTodoTitle(li, todo, updateTodoTitle)
 
         // Click on todo text opens edit modal
         const todoText = li.querySelector('.todo-text')

@@ -168,6 +168,34 @@ export function updateGtdStatusHeader(headerElement) {
     nameSpan.textContent = statusInfo.label
     headerElement.className = `gtd-status-header ${status}`
 
+    headerElement.querySelector('.scheduled-view-switch')?.remove()
+    if (status === 'scheduled' && !store.state.showProjectsView) {
+        const switcher = document.createElement('div')
+        switcher.className = 'scheduled-view-switch'
+        switcher.setAttribute('role', 'group')
+        switcher.setAttribute('aria-label', 'Scheduled view')
+        for (const view of ['list', 'calendar']) {
+            const button = document.createElement('button')
+            button.type = 'button'
+            button.className = `scheduled-view-button${store.get('scheduledView') === view ? ' active' : ''}`
+            button.dataset.view = view
+            button.textContent = view === 'list' ? 'List' : 'Calendar'
+            button.setAttribute('aria-pressed', store.get('scheduledView') === view ? 'true' : 'false')
+            button.addEventListener('click', () => {
+                if (view === 'calendar' && store.get('scheduledView') !== 'calendar') {
+                    const today = new Date()
+                    const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+                    store.set('calendarMonth', date.slice(0, 7))
+                    store.set('calendarSelectedDate', date)
+                }
+                store.set('scheduledView', view)
+                headerElement.querySelector(`.scheduled-view-button[data-view="${view}"]`)?.focus()
+            })
+            switcher.appendChild(button)
+        }
+        headerElement.appendChild(switcher)
+    }
+
     // Show "Delete All" button only on Done view with items
     if (deleteAllBtn) {
         const doneCount = store.state.todos.filter(t => t.gtd_status === 'done').length

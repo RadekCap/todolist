@@ -118,6 +118,8 @@ const DYNAMIC_ELEMENT_SELECTORS = [
     /\.todo-checkbox/,
     /\.todo-content/,
     /\.todo-text/,
+    /\.todo-title-row/,
+    /\.inline-title-/,
     /\.todo-comment/,
     /\.todo-category-badge/,
     /\.todo-date/,
@@ -157,6 +159,8 @@ const DYNAMIC_ELEMENT_SELECTORS = [
     // Scheduled view headers (rendered by JavaScript)
     /\.scheduled-section-header/,
     /\.section-header-text/,
+    // Scheduled calendar (rendered by JavaScript)
+    /\.calendar-/,
     // Area management items (rendered by JavaScript)
     /\.manage-areas-item/,
     /\.manage-areas-drag-handle/,

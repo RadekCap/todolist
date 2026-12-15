@@ -42,9 +42,11 @@ jobs:
           - group: todos
             specs: >-
               tests/e2e/todos.spec.js
+              tests/e2e/inline-title.spec.js
               tests/e2e/checklist.spec.js
               tests/e2e/todo-fields.spec.js
               tests/e2e/scheduled-dates.spec.js
+              tests/e2e/scheduled-calendar.spec.js
               tests/e2e/delete-all-done.spec.js
               tests/e2e/undo-edge-cases.spec.js
               tests/e2e/toast.spec.js
