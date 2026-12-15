@@ -10,6 +10,7 @@ import { getContextById } from '../services/contexts.js'
 import { getDailyQuote } from '../services/quotes.js'
 import { getIcon } from '../utils/icons.js'
 import { getChecklistMarkup, bindChecklistControls } from './TodoChecklist.js'
+import { renderScheduledCalendar } from './ScheduledCalendar.js'
 
 /**
  * Get human-readable label for a GTD status
@@ -140,6 +141,11 @@ export function renderTodos(container, options = {}) {
     }
 
     const filteredTodos = getFilteredTodos()
+
+    if (state.selectedGtdStatus === 'scheduled' && state.scheduledView === 'calendar') {
+        renderScheduledCalendar(container, filteredTodos, onEditTodo)
+        return
+    }
 
     if (filteredTodos.length === 0) {
         // Special zen state for empty Inbox

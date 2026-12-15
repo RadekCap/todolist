@@ -20,6 +20,7 @@ A full-featured, single-page GTD (Getting Things Done) application with end-to-e
 - **User Authentication** — Secure email/password auth via Supabase
 - **Cross-device Sync** — Real-time cloud sync across all your devices
 - **Due Dates** — Smart date labels, overdue indicators, and date-grouped views
+- **Scheduled Calendar** — Switch between the date-grouped list and a month calendar for dated tasks
 - **Categories, Contexts & Priorities** — Filter and organize with custom tags
 - **Search** — Full-text search across all todos
 - **Multi-format Export** — Export to Text, JSON, CSV, or XML
@@ -42,11 +43,11 @@ This project maintains a comprehensive test suite spanning unit and end-to-end t
 
 | Layer | Tests | Files | Scope |
 |-------|-------|-------|----------|
-| **Unit** (Vitest) | 1,189 | 27 | Services, utilities, and core modules |
-| **E2E** (Playwright) | 424 | 67 | Auth, todos, projects, navigation, settings, recurrence, and more |
-| **Total** | **1,613** | **94** | |
+| **Unit** (Vitest) | 1,193 | 28 | Services, utilities, UI, and core modules |
+| **E2E** (Playwright) | 425 | 68 | Auth, todos, projects, navigation, settings, recurrence, and more |
+| **Total** | **1,618** | **96** | |
 
-- Counts checked on 2026-11-29 with `npm run test:unit` and `npx playwright test --list`
+- Counts checked on 2026-11-30 with `npm run test:unit` and `npx playwright test --list`
 - Unit tests run with the **v8 coverage provider** and cover all services, utilities, and core modules
 - E2E tests run against a **local Supabase instance** in eight Chromium groups and one WebKit smoke group
 - CSS selectors are validated against `index.html` on every commit via a pre-commit hook and CI

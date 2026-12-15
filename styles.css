@@ -1067,6 +1067,40 @@ body.sidebar-resizing * {
     flex: 1;
 }
 
+.scheduled-view-switch {
+    display: flex;
+    padding: 2px;
+    border: 1px solid var(--ios-separator);
+    border-radius: 8px;
+    background: var(--ios-bg-tertiary);
+}
+
+.scheduled-view-button,
+.calendar-control {
+    border: 0;
+    border-radius: 6px;
+    padding: 6px 10px;
+    background: transparent;
+    color: var(--ios-label);
+    font: inherit;
+    cursor: pointer;
+}
+
+.scheduled-view-button.active {
+    background: var(--ios-bg-secondary);
+    box-shadow: 0 1px 3px var(--ios-separator);
+    font-weight: 600;
+}
+
+.scheduled-view-button:focus-visible,
+.calendar-control:focus-visible,
+.calendar-day-button:focus-visible,
+.calendar-todo:focus-visible,
+.calendar-agenda-todo:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
 .delete-all-done-btn {
     padding: 4px 12px;
     font-size: 12px;
@@ -1205,6 +1239,180 @@ body.sidebar-resizing * {
     list-style: none;
     min-height: 360px;
     width: 100%; /* Ensure full width for Safari iOS layout calculation */
+}
+
+.scheduled-calendar-wrapper {
+    width: 100%;
+    min-width: 0;
+}
+
+.scheduled-calendar {
+    width: 100%;
+    min-width: 0;
+    color: var(--ios-label);
+}
+
+.calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 12px;
+}
+
+.calendar-month-title {
+    margin: 0;
+    font-size: 20px;
+}
+
+.calendar-controls {
+    display: flex;
+    gap: 4px;
+}
+
+.calendar-control {
+    background: var(--ios-bg-secondary);
+    border: 1px solid var(--ios-separator);
+    min-width: 36px;
+}
+
+.calendar-control:hover,
+.calendar-day-button:hover,
+.calendar-todo:hover,
+.calendar-agenda-todo:hover {
+    background: var(--ios-bg-tertiary);
+}
+
+.calendar-grid {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 2px;
+}
+
+.calendar-grid th {
+    padding: 6px 2px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--ios-label-secondary);
+}
+
+.calendar-day {
+    height: 104px;
+    padding: 4px;
+    vertical-align: top;
+    background: var(--ios-bg-secondary);
+    border: 1px solid var(--ios-separator);
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+
+.calendar-day.outside-month {
+    background: var(--ios-bg-tertiary);
+    color: var(--ios-label-secondary);
+}
+
+.calendar-day.today {
+    border: 2px solid var(--accent-color);
+}
+
+.calendar-day.selected {
+    box-shadow: inset 0 0 0 2px var(--ios-label-secondary);
+}
+
+.calendar-day-button {
+    display: block;
+    min-width: 28px;
+    min-height: 28px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.calendar-day-count {
+    display: none;
+}
+
+.calendar-day-items {
+    display: grid;
+    gap: 2px;
+    max-height: 66px;
+    overflow-y: auto;
+}
+
+.calendar-todo,
+.calendar-agenda-todo {
+    width: 100%;
+    border: 0;
+    border-radius: 4px;
+    padding: 3px 5px;
+    background: var(--ios-bg-tertiary);
+    color: var(--ios-label);
+    font: inherit;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.calendar-empty {
+    margin: 16px 0;
+    text-align: center;
+    color: var(--ios-label-secondary);
+}
+
+.calendar-agenda {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--ios-bg-secondary);
+}
+
+.calendar-agenda h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+}
+
+.calendar-agenda p {
+    margin: 0;
+    color: var(--ios-label-secondary);
+}
+
+.calendar-agenda-todo {
+    margin-top: 4px;
+    padding: 8px;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    .calendar-day {
+        height: 48px;
+        padding: 2px;
+        text-align: center;
+    }
+
+    .calendar-day-button {
+        margin: 0 auto;
+    }
+
+    .calendar-day-items {
+        display: none;
+    }
+
+    .calendar-day-count {
+        display: inline-block;
+        min-width: 16px;
+        border-radius: 8px;
+        background: var(--accent-color);
+        color: white;
+        font-size: 10px;
+        line-height: 16px;
+    }
+
 }
 
 /* Scheduled view section headers */

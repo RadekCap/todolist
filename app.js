@@ -307,6 +307,9 @@ class TodoApp {
             clearTodoSelection() // Clear selection when switching views
             this.render()
         })
+        store.subscribe('scheduledView', () => this.render())
+        store.subscribe('calendarMonth', () => this.render())
+        store.subscribe('calendarSelectedDate', () => this.render())
         store.subscribe('selectedProjectId', () => {
             clearTodoSelection() // Clear selection when switching views
             this.render()
