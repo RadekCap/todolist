@@ -3,6 +3,7 @@ import { store } from '../core/store.js'
 import { events, Events } from '../core/events.js'
 import { encrypt, decrypt } from './auth.js'
 import { calculateNextFutureOccurrence, isRecurrenceEnded } from '../utils/recurrence.js'
+import { getRecurrenceChecklistSource, createRecurrenceChecklistCopy, removeChecklistItemsForTodos } from './checklist.js'
 
 export { isRecurrenceEnded }
 
@@ -104,9 +105,10 @@ export async function createRecurringTodo(todoData, recurrenceRule, endCondition
  * Generate the next recurrence instance for a template
  * @param {string} templateId - Template todo ID
  * @param {string} fromDate - Date to calculate from (YYYY-MM-DD)
+ * @param {Array|null} sourceChecklistItems - Snapshot for a deleted occurrence
  * @returns {Promise<Object|null>} The created instance or null if ended
  */
-export async function generateNextRecurrence(templateId, fromDate) {
+export async function generateNextRecurrence(templateId, fromDate, sourceChecklistItems = null) {
     // Get template from store or fetch from DB
     let templates = store.get('templates') || []
     // Use string comparison to handle potential type mismatches (bigint vs string)
@@ -154,6 +156,20 @@ export async function generateNextRecurrence(templateId, fromDate) {
         }
     }
 
+    // A second completion/delete action must not generate the same date twice.
+    const existing = store.get('todos').find(todo =>
+        String(todo.template_id) === String(templateId) && todo.due_date === nextDueDate
+    )
+    if (existing) return existing
+
+    // Use database rows for normal generation. On session load, recurrence
+    // catch-up may run before the checklist collection is available in memory.
+    const source = store.get('todos')
+        .filter(todo => String(todo.template_id) === String(templateId) && todo.due_date <= fromDate)
+        .sort((a, b) => a.due_date.localeCompare(b.due_date))
+        .at(-1)
+    const checklistSource = sourceChecklistItems ?? await getRecurrenceChecklistSource(source?.id)
+
     const newCount = (template.recurrence_count || 0) + 1
     const currentUser = store.get('currentUser')
 
@@ -181,15 +197,25 @@ export async function generateNextRecurrence(templateId, fromDate) {
         throw instanceError
     }
 
-    // Update template recurrence count
-    const { error: countError } = await supabase
-        .from('todos')
-        .update({ recurrence_count: newCount })
-        .eq('id', template.id)
-
-    if (countError) {
-        console.error('Error updating recurrence count:', countError)
-        throw countError
+    // Publish the occurrence only after its checklist and recurrence count
+    // have both been persisted. Deleting the new todo cascades copied rows.
+    let copiedItems
+    try {
+        copiedItems = await createRecurrenceChecklistCopy(instanceData[0].id, checklistSource)
+        const { error: countError } = await supabase
+            .from('todos')
+            .update({ recurrence_count: newCount })
+            .eq('id', template.id)
+        if (countError) throw countError
+    } catch (error) {
+        const { error: rollbackError } = await supabase
+            .from('todos')
+            .delete()
+            .eq('id', instanceData[0].id)
+        if (rollbackError) {
+            throw new Error(`Recurrence failed and cleanup failed: ${error.message}; ${rollbackError.message}`)
+        }
+        throw error
     }
 
     // Update template in store
@@ -205,6 +231,9 @@ export async function generateNextRecurrence(templateId, fromDate) {
     }
     const todos = [...store.get('todos'), instance]
     store.set('todos', todos)
+    if (copiedItems.length) {
+        store.set('checklistItems', [...store.get('checklistItems'), ...copiedItems])
+    }
 
     events.emit(Events.TODO_ADDED, instance)
     return instance
@@ -288,6 +317,9 @@ export async function stopRecurrence(templateId) {
  * @param {string} templateId - Template todo ID
  */
 export async function deleteRecurringSeries(templateId) {
+    const instanceIds = store.get('todos')
+        .filter(todo => String(todo.template_id) === String(templateId))
+        .map(todo => todo.id)
     // Delete all instances first
     const { error: instancesError } = await supabase
         .from('todos')
@@ -313,6 +345,7 @@ export async function deleteRecurringSeries(templateId) {
     // Update local state
     const todos = store.get('todos').filter(t => String(t.template_id) !== String(templateId))
     store.set('todos', todos)
+    removeChecklistItemsForTodos(instanceIds)
 
     const templates = (store.get('templates') || []).filter(t => String(t.id) !== String(templateId))
     store.set('templates', templates)
@@ -381,10 +414,6 @@ export async function updateTemplateRecurrence(templateId, recurrenceRule, endCo
  * @returns {Promise<Object>} The updated todo (now linked to template)
  */
 export async function convertToRecurring(todoId, todoData, recurrenceRule, endCondition) {
-    if (store.get('checklistItems').some(item => String(item.todo_id) === String(todoId))) {
-        throw new Error('Remove checklist items before making this todo recurring')
-    }
-
     const currentUser = store.get('currentUser')
     const { text, categoryId, projectId, priorityId, gtdStatus, contextId, dueDate, comment } = todoData
 

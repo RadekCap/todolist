@@ -773,8 +773,7 @@ class TodoApp {
                 loadPriorities(),
                 loadContexts(),
                 loadProjects(),
-                loadTodos(),
-                loadChecklistItems()
+                loadChecklistItems().then(() => loadTodos())
             ])
         } catch (error) {
             console.error('Failed to load application data:', error)
@@ -833,8 +832,7 @@ class TodoApp {
                 loadPriorities(),
                 loadContexts(),
                 loadProjects(),
-                loadTodos(),
-                loadChecklistItems(),
+                loadChecklistItems().then(() => loadTodos()),
                 loadProjectTemplates()
             ])
         } catch (error) {

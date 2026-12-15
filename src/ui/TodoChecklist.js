@@ -5,7 +5,7 @@ import { getChecklistItems, addChecklistItem, updateChecklistItem, deleteCheckli
 const expandedTodos = new Set()
 
 export function getChecklistMarkup(todo) {
-    if (!store.get('checklistAvailable') || todo.template_id || todo.is_template) return ''
+    if (!store.get('checklistAvailable') || todo.is_template) return ''
 
     const items = getChecklistItems(todo.id)
     const done = items.filter(item => item.completed).length

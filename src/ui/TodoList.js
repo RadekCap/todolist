@@ -10,6 +10,7 @@ import { getContextById } from '../services/contexts.js'
 import { getDailyQuote } from '../services/quotes.js'
 import { getIcon } from '../utils/icons.js'
 import { getChecklistMarkup, bindChecklistControls } from './TodoChecklist.js'
+import { getChecklistItems } from '../services/checklist.js'
 import { bindInlineTodoTitle } from './InlineTodoTitle.js'
 import { renderScheduledCalendar } from './ScheduledCalendar.js'
 
@@ -330,7 +331,13 @@ export function renderTodos(container, options = {}) {
         })
 
         const checkbox = li.querySelector('.todo-checkbox')
-        checkbox.addEventListener('change', () => toggleTodo(todo.id))
+        checkbox.addEventListener('change', async () => {
+            try {
+                await toggleTodo(todo.id)
+            } catch (error) {
+                alert(`Could not update todo: ${error.message}`)
+            }
+        })
         bindChecklistControls(li, todo)
         bindInlineTodoTitle(li, todo, updateTodoTitle)
 
@@ -379,12 +386,17 @@ function showRecurringDeleteDialog(todo) {
 
     overlay.querySelector('.recurring-delete-btn-occurrence').addEventListener('click', async () => {
         close()
-        await deleteTodo(todo.id)
-        // Generate the next occurrence so the series continues and catch-up
-        // logic on next load doesn't regenerate from old completed instances.
-        if (todo.template_id) {
-            const today = new Date().toISOString().split('T')[0]
-            await generateNextRecurrence(todo.template_id, todo.due_date || today)
+        const checklistSnapshot = getChecklistItems(todo.id)
+        try {
+            // Generate before deleting so a failed checklist copy leaves the
+            // source occurrence available for a later retry.
+            if (todo.template_id) {
+                const today = new Date().toISOString().split('T')[0]
+                await generateNextRecurrence(todo.template_id, todo.due_date || today, checklistSnapshot)
+            }
+            await deleteTodo(todo.id)
+        } catch (error) {
+            alert(`Could not delete occurrence: ${error.message}`)
         }
     })
 

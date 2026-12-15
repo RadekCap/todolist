@@ -9,6 +9,12 @@ vi.mock('../../src/services/auth.js', () => ({
     decrypt: vi.fn(v => Promise.resolve(v))
 }))
 
+vi.mock('../../src/services/checklist.js', () => ({
+    getRecurrenceChecklistSource: vi.fn(async () => []),
+    createRecurrenceChecklistCopy: vi.fn(async () => []),
+    removeChecklistItemsForTodos: vi.fn()
+}))
+
 function createSupabaseMock() {
     const results = []
     let callIndex = 0
@@ -57,6 +63,9 @@ const {
     convertToRecurring,
     isRecurrenceEnded
 } = await import('../../src/services/todos-recurrence.js')
+const { getRecurrenceChecklistSource, createRecurrenceChecklistCopy, removeChecklistItemsForTodos } =
+    await import('../../src/services/checklist.js')
+const { calculateNextFutureOccurrence } = await import('../../src/utils/recurrence.js')
 
 // ─── Test Suite ───────────────────────────────────────────────────────────────
 
@@ -260,6 +269,7 @@ describe('todos-recurrence', () => {
             const todos = store.get('todos')
             expect(todos).toHaveLength(1)
             expect(todos[0].id).toBe('other')
+            expect(removeChecklistItemsForTodos).toHaveBeenCalledWith(['inst-1', 'inst-2'])
         })
 
         it('removes template from templates store', async () => {
@@ -317,6 +327,91 @@ describe('todos-recurrence', () => {
     // ─── generateNextRecurrence ───────────────────────────────────────────────
 
     describe('generateNextRecurrence', () => {
+        it('copies the latest instance checklist and resets completion', async () => {
+            const source = [{ text: 'Step', sort_order: 0 }]
+            const copy = [{ id: 14, todo_id: 'inst-new', text: 'Step', completed: false, sort_order: 0 }]
+            getRecurrenceChecklistSource.mockResolvedValueOnce(source)
+            createRecurrenceChecklistCopy.mockResolvedValueOnce(copy)
+            mockSupabase._queueResult([{ id: 'inst-new', text: 'encrypted-text', template_id: 'tmpl-1', due_date: '2026-01-02' }])
+            mockSupabase._queueResult(null)
+
+            const result = await generateNextRecurrence('tmpl-1', '2026-01-01')
+
+            expect(result.id).toBe('inst-new')
+            expect(getRecurrenceChecklistSource).toHaveBeenCalledWith('inst-1')
+            expect(createRecurrenceChecklistCopy).toHaveBeenCalledWith('inst-new', source)
+            expect(store.get('checklistItems')).toEqual(copy)
+            expect(store.get('todos')[0].completed).toBe(true)
+            expect(mockSupabase.update).toHaveBeenCalledWith({ recurrence_count: 3 })
+        })
+
+        it('uses the most recent preceding instance and accepts a deleted source snapshot', async () => {
+            store.set('todos', [
+                { id: 'inst-1', template_id: 'tmpl-1', due_date: '2026-01-01' },
+                { id: 'inst-2', template_id: 'tmpl-1', due_date: '2026-01-02' }
+            ])
+            mockSupabase._queueResult([{ id: 'inst-3', text: 'encrypted-text', template_id: 'tmpl-1' }])
+            mockSupabase._queueResult(null)
+            await generateNextRecurrence('tmpl-1', '2026-01-02')
+            expect(getRecurrenceChecklistSource).toHaveBeenCalledWith('inst-2')
+
+            mockSupabase._reset()
+            vi.clearAllMocks()
+            store.set('todos', [{ id: 'inst-1', template_id: 'tmpl-1', due_date: '2026-01-01' }])
+            const snapshot = [{ text: 'Deleted step', sort_order: 0, completed: true }]
+            mockSupabase._queueResult([{ id: 'inst-new', text: 'encrypted-text', template_id: 'tmpl-1' }])
+            mockSupabase._queueResult(null)
+            await generateNextRecurrence('tmpl-1', '2026-01-02', snapshot)
+            expect(getRecurrenceChecklistSource).not.toHaveBeenCalled()
+            expect(createRecurrenceChecklistCopy).toHaveBeenCalledWith('inst-new', snapshot)
+        })
+
+        it('rolls back a new occurrence when checklist copying fails', async () => {
+            createRecurrenceChecklistCopy.mockRejectedValueOnce(new Error('copy failed'))
+            mockSupabase._queueResult([{ id: 'inst-new', text: 'encrypted-text', template_id: 'tmpl-1' }])
+            mockSupabase._queueResult(null) // rollback delete
+
+            await expect(generateNextRecurrence('tmpl-1', '2026-01-01'))
+                .rejects.toThrow('copy failed')
+
+            expect(mockSupabase.delete).toHaveBeenCalledTimes(1)
+            expect(mockSupabase.eq).toHaveBeenCalledWith('id', 'inst-new')
+            expect(mockSupabase.update).not.toHaveBeenCalled()
+            expect(store.get('todos')).toHaveLength(1)
+            expect(store.get('checklistItems')).toEqual([])
+        })
+
+        it('retries after a copy failure without duplicating the occurrence', async () => {
+            const nextDueDate = calculateNextFutureOccurrence(
+                store.get('templates')[0].recurrence_rule, '2026-01-01'
+            )
+            createRecurrenceChecklistCopy.mockRejectedValueOnce(new Error('copy failed'))
+            mockSupabase._queueResult([{ id: 'failed-instance', text: 'encrypted-text', template_id: 'tmpl-1' }])
+            mockSupabase._queueResult(null) // rollback
+            await expect(generateNextRecurrence('tmpl-1', '2026-01-01')).rejects.toThrow('copy failed')
+
+            mockSupabase._queueResult([{ id: 'inst-new', text: 'encrypted-text', template_id: 'tmpl-1', due_date: nextDueDate }])
+            mockSupabase._queueResult(null) // count update
+            const created = await generateNextRecurrence('tmpl-1', '2026-01-01')
+            const again = await generateNextRecurrence('tmpl-1', '2026-01-01')
+
+            expect(again).toBe(created)
+            expect(mockSupabase.insert).toHaveBeenCalledTimes(2)
+            expect(store.get('todos')).toHaveLength(2)
+        })
+
+        it('does not publish an occurrence when count update fails', async () => {
+            mockSupabase._queueResult([{ id: 'inst-new', text: 'encrypted-text', template_id: 'tmpl-1' }])
+            mockSupabase._queueResult(null, { message: 'count failed' })
+            mockSupabase._queueResult(null) // rollback delete
+
+            await expect(generateNextRecurrence('tmpl-1', '2026-01-01'))
+                .rejects.toEqual({ message: 'count failed' })
+            expect(mockSupabase.delete).toHaveBeenCalledTimes(1)
+            expect(store.get('todos')).toHaveLength(1)
+            expect(store.get('templates')[0].recurrence_count).toBe(2)
+        })
+
         it('returns null when template is not in store and not in DB', async () => {
             const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
             mockSupabase._queueResult(null, { message: 'not found' })
@@ -979,12 +1074,14 @@ describe('todos-recurrence', () => {
             ])
         })
 
-        it('does not hide an existing checklist by converting its parent to recurring', async () => {
+        it('preserves an existing checklist when converting its parent to recurring', async () => {
             store.set('checklistItems', [{ id: 1, todo_id: 'existing-todo', text: 'Step' }])
+            mockSupabase._queueResult([{ id: 'tmpl-conv' }])
+            mockSupabase._queueResult([{ id: 'existing-todo', template_id: 'tmpl-conv', text: 'Existing task' }])
 
-            await expect(convertToRecurring('existing-todo', todoData, recurrenceRule, endCondition))
-                .rejects.toThrow('Remove checklist items')
-            expect(mockSupabase.from).not.toHaveBeenCalled()
+            await convertToRecurring('existing-todo', todoData, recurrenceRule, endCondition)
+            expect(store.get('checklistItems')).toEqual([{ id: 1, todo_id: 'existing-todo', text: 'Step' }])
+            expect(store.get('todos')[0].template_id).toBe('tmpl-conv')
         })
 
         it('creates a template and links the existing todo', async () => {
