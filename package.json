@@ -1,6 +1,6 @@
 {
   "name": "todolist",
-  "version": "2.3.4",
+  "version": "2.3.5",
   "private": true,
   "license": "MIT",
   "description": "A single-page todo list application with user authentication and cloud sync",
