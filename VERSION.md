@@ -183,5 +183,5 @@ When preparing a feature or breaking change release:
 
 ---
 
-**Current Version:** 2.3.5
-**Last Updated:** 2026-12-10
+**Current Version:** 2.3.6
+**Last Updated:** 2026-12-15
