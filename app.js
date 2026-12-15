@@ -45,7 +45,7 @@ import { ModalManager } from './src/ui/ModalManager.js'
 import { MarqueeSelect } from './src/ui/MarqueeSelect.js'
 
 // Application version
-const APP_VERSION = '2.3.4'
+const APP_VERSION = '2.3.5'
 
 class TodoApp {
     constructor() {
@@ -307,6 +307,9 @@ class TodoApp {
             clearTodoSelection() // Clear selection when switching views
             this.render()
         })
+        store.subscribe('scheduledView', () => this.render())
+        store.subscribe('calendarMonth', () => this.render())
+        store.subscribe('calendarSelectedDate', () => this.render())
         store.subscribe('selectedProjectId', () => {
             clearTodoSelection() // Clear selection when switching views
             this.render()
