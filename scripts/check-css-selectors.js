@@ -118,6 +118,8 @@ const DYNAMIC_ELEMENT_SELECTORS = [
     /\.todo-checkbox/,
     /\.todo-content/,
     /\.todo-text/,
+    /\.todo-title-row/,
+    /\.inline-title-/,
     /\.todo-comment/,
     /\.todo-category-badge/,
     /\.todo-date/,
